@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Итоги встречи</title>
+  <meta name="description" content="Вставьте расшифровку встречи и получите краткое резюме и список задач.">
+  <meta name="theme-color" content="#08090a">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./">
+      <img src="assets/icon.svg" alt="" width="24" height="24">
+      Итоги встречи
+    </a>
+    <nav><a href="#rules">Что попадает в&nbsp;итоги</a></nav>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div class="intro-text">
+        <h1>Час разговора. Три&nbsp;строчки главного.</h1>
+        <p>После встречи остаётся длинная расшифровка, и&nbsp;договорённости тонут в&nbsp;«меня слышно?». «Итоги встречи» читают её за&nbsp;вас и&nbsp;оставляют нужное: что решили, кто за&nbsp;что взялся и&nbsp;к&nbsp;какому сроку.</p>
+        <a class="button primary" href="#app" id="start">Разобрать свою встречу</a>
+      </div>
+
+      <!-- Пример разговора: переключатель убирает всё, что не относится к договорённостям -->
+      <figure class="talk" id="talk">
+        <figcaption>
+          <div class="switch" role="group" aria-label="Что показать в примере">
+            <button type="button" data-view="all" aria-pressed="true">Весь разговор</button>
+            <button type="button" data-view="key" aria-pressed="false">Только главное</button>
+          </div>
+        </figcaption>
+        <ul class="lines">
+          <li class="noise"><p><b>Борис</b> Всем привет! Меня слышно?</p></li>
+          <li class="noise"><p><b>Аня</b> Слышно. Видно только потолок.</p></li>
+          <li><p><b>Марина</b> <span class="aside">Ладно, к&nbsp;делу.</span> <mark>Первую версию выпускаем в&nbsp;пятницу.</mark></p></li>
+          <li class="noise"><p><b>Борис</b> Уже в&nbsp;эту? Быстро неделя прошла.</p></li>
+          <li><p><b>Марина</b> <mark>Аня, с&nbsp;тебя макет к&nbsp;среде.</mark></p></li>
+          <li class="noise"><p><b>Аня</b> Хорошо. Ой, кот на&nbsp;клавиатуре.</p></li>
+          <li><p><b>Борис</b> <mark>А&nbsp;я&nbsp;проверю форму.</mark></p></li>
+          <li class="noise"><p><b>Марина</b> Супер, всем спасибо, до&nbsp;связи!</p></li>
+        </ul>
+      </figure>
+    </section>
+
+    <section class="app" id="app" aria-label="Разбор встречи">
+      <form class="input-card" id="form" novalidate>
+        <div class="card-head">
+          <label for="text">Текст встречи</label>
+          <span class="counter" id="counter">0 из 50 000</span>
+        </div>
+        <textarea id="text" aria-describedby="text-error counter" spellcheck="false"
+          placeholder="Вставьте сюда расшифровку или заметки"></textarea>
+        <div class="input-foot">
+          <p class="field-error" id="text-error" role="alert"></p>
+          <button class="button primary" id="submit" type="submit">Собрать итоги</button>
+        </div>
+      </form>
+
+      <!-- В каждый момент видно одно состояние: empty, loading, error или result -->
+      <div id="output" class="output" data-state="empty" aria-live="polite">
+        <div class="cards" data-for="empty">
+          <div class="card ghost">
+            <h2>Резюме встречи</h2>
+            <p>Здесь будет коротко о&nbsp;том, что обсудили и&nbsp;что решили.</p>
+          </div>
+          <div class="card ghost">
+            <h2>Задачи</h2>
+            <p>А&nbsp;здесь список дел: кто делает, что и&nbsp;к&nbsp;какому сроку.</p>
+          </div>
+        </div>
+
+        <div class="loading" data-for="loading">
+          <p class="loading-title"><span class="spinner" aria-hidden="true"></span>Читаем текст встречи. Обычно это занимает меньше минуты.</p>
+          <div class="cards" aria-hidden="true">
+            <div class="card ghost"><i></i><i></i><i></i></div>
+            <div class="card ghost"><i></i><i></i><i></i></div>
+          </div>
+        </div>
+
+        <div class="card error" data-for="error">
+          <h2>Итоги собрать не&nbsp;удалось</h2>
+          <p id="error-message"></p>
+          <button class="button" id="retry" type="button">Повторить</button>
+        </div>
+
+        <div class="result" data-for="result">
+          <div class="cards">
+            <article class="card summary-card">
+              <h2>Резюме встречи</h2>
+              <p id="summary"></p>
+            </article>
+            <article class="card tasks-card">
+              <h2>Задачи <span class="count" id="task-count"></span></h2>
+              <div class="task-columns" id="task-columns" aria-hidden="true"><span>Кто</span><span>Что сделать</span><span>Срок</span></div>
+              <ul class="tasks" id="tasks"></ul>
+              <p class="no-tasks" id="no-tasks">На встрече не&nbsp;обсуждали задачи.</p>
+            </article>
+          </div>
+          <button class="button" id="copy" type="button">Скопировать результат</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="rules" id="rules">
+      <h2>В&nbsp;итоги попадает только то, что прозвучало</h2>
+      <dl>
+        <div><dt>Ответственный</dt><dd>Указан, если на&nbsp;встрече назвали имя или человек сам взял задачу.</dd></div>
+        <div><dt>Срок</dt><dd>Указан, если его назвали для этой задачи. Дата выпуска не&nbsp;превращается в&nbsp;срок для всех.</dd></div>
+        <div><dt>Задача без исполнителя</dt><dd>Остаётся в&nbsp;списке с&nbsp;пометкой «Не&nbsp;назначен», чтобы о&nbsp;ней не&nbsp;забыли.</dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <footer>
+    <p>Приложение не&nbsp;сохраняет ни&nbsp;расшифровку, ни&nbsp;результат. Текст обрабатывает языковая модель через внешний сервис Opper, поэтому не&nbsp;вставляйте конфиденциальные встречи.</p>
+  </footer>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
